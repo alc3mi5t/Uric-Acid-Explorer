@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uric Acid Purgatory Explorer</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&family=Inter:wght@400;600;700&display=swap');
+        
+        /* Custom Trippy Colors */
+        .color-purple { background-color: #8b5cf6; } /* Violet 500 */
+        .color-pink { background-color: #ec4899; } /* Pink 500 */
+        .color-blue { background-color: #3b82f6; } /* Blue 500 */
+        .color-green { background-color: #10b981; } /* Emerald 500 */
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%); /* Deep Blue/Black Gradient */
+            color: #d1d5db; /* Light Gray Text */
+            min-height: 100vh;
+        }
+        
+        /* The main container card with a soft neon glow */
+        .container-card {
+            background-color: #1e293b; /* Dark Slate Background */
+            border: 2px solid #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 5px rgba(59, 130, 246, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        /* Inputs and Textareas */
+        input, button {
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            box-shadow: 0 0 10px rgba(236, 72, 153, 0.8); /* Pink Focus Glow */
+            border-color: #ec4899 !important;
+        }
+
+        /* Button Gradient and Lifted Effect */
+        .action-button {
+            transform: translateY(0);
+            border: none;
+        }
+        .action-button:hover:not(:disabled) {
+            transform: translateY(3px);
+            opacity: 0.9;
+        }
+        .action-button:disabled {
+            background: #475569; /* Slate for disabled */
+            box-shadow: none;
+        }
+
+        #checkButton {
+            background: linear-gradient(45deg, #8b5cf6, #ec4899); /* Purple to Pink */
+            box-shadow: 0 5px 0 0 #6d28d9; /* Deep Purple Shadow */
+        }
+        #checkButton:hover:not(:disabled) {
+            box-shadow: 0 2px 0 0 #6d28d9;
+        }
+        
+        #generateMealPlanButton {
+            background: linear-gradient(45deg, #10b981, #3b82f6); /* Green to Blue */
+            box-shadow: 0 5px 0 0 #059669; /* Deep Green Shadow */
+        }
+        #generateMealPlanButton:hover:not(:disabled) {
+            box-shadow: 0 2px 0 0 #059669;
+        }
+
+
+        /* Result Colors (Trippy mapping) */
+        .result-safe { 
+            border-left: 6px solid #10b981; /* Neon Green */
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        } 
+        .result-caution { 
+            border-left: 6px solid #f59e0b; /* Bright Orange/Amber */
+            background-color: rgba(245, 158, 11, 0.1); 
+            color: #f59e0b;
+        } 
+        .result-avoid { 
+            border-left: 6px solid #ef4444; /* Deep Red */
+            background-color: rgba(239, 68, 68, 0.1); 
+            color: #ef4444;
+        } 
+        .result-general { 
+            border-left: 6px solid #3b82f6; /* Electric Blue */
+            background-color: rgba(59, 130, 246, 0.1); 
+            color: #3b82f6;
+        }
+
+        /* Result Text and Headings */
+        #resultDetails, #mealPlanDetails {
+            color: #e5e7eb; /* Off-white text */
+        }
+        #resultDetails h3, #mealPlanDetails h3 {
+            color: #fca5a5; /* Light Red/Pink heading for sections */
+        }
+        
+        /* Custom spinner animation */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-left-color: #ec4899; /* Neon Pink spinner */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 flex justify-center min-h-screen">
+
+    <div class="w-full max-w-2xl">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400 mb-2 font-['VT323'] tracking-wider">
+                Uric Acid Purgatory Explorer
+            </h1>
+            <p class="text-gray-400 text-lg">Navigate your Uric Acid Trip with confidence.</p>
+        </header>
+
+        <div class="p-6 sm:p-8 rounded-2xl container-card mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-purple-300">The Vortex Input</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label for="foodInput" class="block text-sm font-medium text-pink-300 mb-1">Substance to Query (Food or Supplement)</label>
+                    <input
+                        type="text"
+                        id="foodInput"
+                        placeholder="e.g., Salmon, Beef, Asparagus, Red Bull"
+                        class="w-full p-3 border border-gray-700 rounded-xl bg-gray-800 text-white shadow-inner"
+                        aria-label="Food or supplement name"
+                    />
+                </div>
+                
+                <div>
+                    <label for="regionInput" class="block text-sm font-medium text-pink-300 mb-1">Local Dimension (Region/Cuisine)</label>
+                    <input
+                        type="text"
+                        id="regionInput"
+                        placeholder="e.g., Guwahati, Delhi, Mumbai, Bangkok"
+                        class="w-full p-3 border border-gray-700 rounded-xl bg-gray-800 text-white shadow-inner"
+                        aria-label="Your geographic region for local food recommendations"
+                    />
+                </div>
+                
+                <button
+                    id="checkButton"
+                    onclick="checkFoodSafety()"
+                    class="w-full text-white font-bold py-3 px-6 rounded-xl shadow-lg flex items-center justify-center disabled:opacity-50 action-button"
+                >
+                    <span id="buttonText">Check Specific Item or Get Regional Guide</span>
+                    <div id="loader" class="spinner hidden ml-3"></div>
+                </button>
+            </div>
+            
+            <!-- Error Message Box -->
+            <div id="errorMessage" class="hidden mt-4 p-3 bg-red-900 border border-red-500 text-red-300 rounded-xl" role="alert">
+                An error occurred. Please try again.
+            </div>
+        </div>
+
+        <!-- Result Area -->
+        <div id="resultContainer" class="hidden p-6 sm:p-8 rounded-2xl container-card">
+            <h2 class="text-2xl font-bold mb-4 border-b border-gray-600 pb-2 text-purple-300">The Oracle's Revelation</h2>
+            
+            <div id="safetyRating" class="mb-4 p-4 rounded-xl font-bold text-xl"></div>
+            <div id="resultDetails" class="leading-relaxed result-content text-gray-300"></div>
+            
+            <!-- ✨ GEMINI API FEATURE: MEAL PLANNER ✨ -->
+            <div id="mealPlanGenerator" class="hidden mt-8">
+                <button id="generateMealPlanButton" onclick="generateMealPlan()" class="action-button w-full text-white font-bold py-3 px-6 rounded-xl shadow-lg flex items-center justify-center disabled:opacity-50">
+                    <span id="mealPlanButtonText">✨ Generate a 3-Day Meal Plan</span>
+                    <div id="mealPlanLoader" class="spinner hidden ml-3"></div>
+                </button>
+            </div>
+
+            <div id="sourcesContainer" class="mt-6 pt-4 border-t border-gray-700">
+                <h3 class="text-lg font-semibold text-pink-400 mb-2">Scientific Sources & Further Reading</h3>
+                <ul id="sourcesList" class="list-disc pl-5 text-sm text-gray-500 space-y-1"></ul>
+            </div>
+            
+            <div id="mealPlanResultContainer" class="hidden mt-8">
+                <h2 class="text-2xl font-bold mb-4 border-b border-gray-600 pb-2 text-green-300">✨ Your Cosmic Meal Plan</h2>
+                <div id="mealPlanDetails" class="leading-relaxed result-content text-gray-300"></div>
+            </div>
+        </div>
+
+        <!-- Custom Modal -->
+        <div id="customModal" class="fixed inset-0 bg-gray-900 bg-opacity-90 hidden items-center justify-center p-4 z-50" role="dialog" aria-modal="true">
+            <div class="bg-gray-800 p-6 rounded-xl shadow-2xl max-w-sm w-full border-4 border-pink-500">
+                <h3 id="modalTitle" class="text-xl font-bold text-pink-400 mb-3">Notice</h3>
+                <p id="modalMessage" class="text-gray-300 mb-4"></p>
+                <button onclick="closeModal()" class="w-full bg-purple-600 text-white py-2 rounded-xl font-semibold hover:bg-purple-700 transition">
+                    Got it, Man.
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Global Constants
+        const GEMINI_MODEL = "gemini-2.5-flash-preview-05-20";
+        const API_KEY = ""; // Intentionally empty: the platform provides the API key
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${API_KEY}`;
+        
+        // --- UI Element Selectors ---
+        const ui = {
+            foodInput: document.getElementById('foodInput'),
+            regionInput: document.getElementById('regionInput'),
+            checkButton: document.getElementById('checkButton'),
+            loader: document.getElementById('loader'),
+            buttonText: document.getElementById('buttonText'),
+            resultContainer: document.getElementById('resultContainer'),
+            resultDetails: document.getElementById('resultDetails'),
+            sourcesList: document.getElementById('sourcesList'),
+            safetyRating: document.getElementById('safetyRating'),
+            errorMessage: document.getElementById('errorMessage'),
+            customModal: document.getElementById('customModal'),
+            modalMessage: document.getElementById('modalMessage'),
+            modalTitle: document.getElementById('modalTitle'),
+            mealPlanGenerator: document.getElementById('mealPlanGenerator'),
+            generateMealPlanButton: document.getElementById('generateMealPlanButton'),
+            mealPlanButtonText: document.getElementById('mealPlanButtonText'),
+            mealPlanLoader: document.getElementById('mealPlanLoader'),
+            mealPlanResultContainer: document.getElementById('mealPlanResultContainer'),
+            mealPlanDetails: document.getElementById('mealPlanDetails')
+        };
+        
+        // --- Utility Functions ---
+        function showModal(title, message) {
+            ui.modalTitle.textContent = title;
+            ui.modalMessage.textContent = message;
+            ui.customModal.classList.remove('hidden');
+            ui.customModal.classList.add('flex');
+        }
+
+        function closeModal() {
+            ui.customModal.classList.add('hidden');
+            ui.customModal.classList.remove('flex');
+        }
+
+        function setUIState(isLoading, target = 'main') {
+            if (target === 'main') {
+                ui.checkButton.disabled = isLoading;
+                ui.foodInput.disabled = isLoading;
+                ui.regionInput.disabled = isLoading;
+                if (isLoading) {
+                    ui.buttonText.textContent = 'Navigating the Aether...';
+                    ui.loader.classList.remove('hidden');
+                    ui.errorMessage.classList.add('hidden');
+                    ui.resultContainer.classList.add('hidden');
+                } else {
+                    updateButtonText();
+                    ui.loader.classList.add('hidden');
+                }
+            } else if (target === 'mealPlan') {
+                ui.generateMealPlanButton.disabled = isLoading;
+                 if (isLoading) {
+                    ui.mealPlanButtonText.textContent = 'Conjuring Recipes...';
+                    ui.mealPlanLoader.classList.remove('hidden');
+                 } else {
+                    ui.mealPlanButtonText.textContent = '✨ Generate a 3-Day Meal Plan';
+                    ui.mealPlanLoader.classList.add('hidden');
+                 }
+            }
+        }
+        
+        function extractSafetyRating(text) {
+            const safeMatch = text.match(/\b(SAFE)\b/i);
+            const cautionMatch = text.match(/\b(CAUTION|MODERATE)\b/i);
+            const avoidMatch = text.match(/\b(AVOID|UNSAFE)\b/i);
+            if (avoidMatch) return 'Avoid';
+            if (cautionMatch) return 'Caution';
+            if (safeMatch) return 'Safe';
+            return 'Analysis';
+        }
+
+        function formatResultContent(text) {
+            const cleanText = text.replace(/Recommendation:\s*(Safe|Caution|Moderate|Avoid|Unsafe|Analysis)\s*(\(.*\))?\s*\n*/i, '').trim();
+            const lines = cleanText.split('\n');
+            let formattedHtml = '';
+            let inList = false;
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (trimmed.startsWith('###')) {
+                    if (inList) { formattedHtml += '</ul>'; inList = false; }
+                    if (trimmed.includes('Superfoods')) {
+                         formattedHtml += `<h3 class="font-bold text-2xl mt-8 mb-4 text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-400 border-b border-gray-700 pb-1">${trimmed.substring(3).trim()}</h3>`;
+                    } else {
+                        formattedHtml += `<h3 class="font-bold text-xl mt-6 mb-3 text-pink-400">${trimmed.substring(3).trim()}</h3>`;
+                    }
+                } 
+                else if (trimmed.startsWith('*') || trimmed.startsWith('-')) {
+                    if (!inList) { formattedHtml += '<ul class="list-disc pl-5 space-y-1 text-gray-300">'; inList = true; }
+                    formattedHtml += `<li class="ml-4">${trimmed.substring(1).trim()}</li>`;
+                } 
+                else if (trimmed) {
+                    if (inList) { formattedHtml += '</ul>'; inList = false; }
+                    formattedHtml += `<p class="mb-2">${trimmed}</p>`;
+                }
+            });
+            if (inList) formattedHtml += '</ul>';
+            return formattedHtml;
+        }
+
+        function formatSpecificResult(text) {
+            ui.mealPlanGenerator.classList.add('hidden');
+            ui.mealPlanResultContainer.classList.add('hidden');
+            const rating = extractSafetyRating(text);
+            let colorClass = '', ratingText = '';
+            if (rating === 'Safe') {
+                colorClass = 'result-safe'; ratingText = 'Verdict: SAFE - Proceed with Joy!';
+            } else if (rating === 'Caution') {
+                colorClass = 'result-caution'; ratingText = 'Verdict: CAUTION - Tread Lightly...';
+            } else if (rating === 'Avoid') {
+                colorClass = 'result-avoid'; ratingText = 'Verdict: AVOID - Danger Zone!';
+            } else {
+                 colorClass = 'result-general'; ratingText = 'Verdict: Detailed Analysis';
+            }
+            ui.safetyRating.className = `mb-4 p-4 rounded-xl font-bold text-xl ${colorClass}`;
+            ui.safetyRating.textContent = ratingText;
+            ui.resultDetails.innerHTML = formatResultContent(text);
+        }
+
+        function formatGeneralResult(text, regionName) {
+            ui.safetyRating.className = 'mb-4 p-4 rounded-xl font-bold text-xl result-general';
+            ui.safetyRating.textContent = `Regional Guide for the ${regionName} Dimension`;
+            ui.resultDetails.innerHTML = formatResultContent(text);
+            ui.mealPlanGenerator.classList.remove('hidden');
+            ui.mealPlanResultContainer.classList.add('hidden'); // Hide old results
+        }
+
+        function renderSources(sources) {
+            ui.sourcesList.innerHTML = '';
+            if (sources.length === 0) {
+                ui.sourcesList.innerHTML = '<li>No specific external sources were found for this query, but the analysis is grounded in general gout guidelines. Always consult your doctor.</li>';
+                return;
+            }
+            sources.forEach(source => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = source.uri;
+                a.textContent = source.title || source.uri;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'text-blue-400 hover:text-pink-400 transition truncate block';
+                li.appendChild(a);
+                ui.sourcesList.appendChild(li);
+            });
+        }
+        
+        // --- API Logic ---
+        async function fetchWithBackoff(url, options, maxRetries = 5) {
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        if (response.status === 429 && attempt < maxRetries - 1) {
+                            const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+                        throw new Error(`HTTP error! status: ${response.status} - ${response.statusText}`);
+                    }
+                    return response.json();
+                } catch (error) {
+                    if (attempt === maxRetries - 1) throw error;
+                    const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+            throw new Error("API request failed after multiple retries.");
+        }
+
+        window.checkFoodSafety = async function() {
+            const foodName = ui.foodInput.value.trim();
+            const regionName = ui.regionInput.value.trim();
+            if (!foodName && !regionName) {
+                showModal("Cosmic Static", "You must enter a food substance to check, or a local dimension to explore the guide.");
+                return;
+            }
+            setUIState(true);
+            
+            let systemPrompt, userQuery;
+            let isSpecificCheck = foodName !== '';
+            const promptSuffix = "Conclude with a final, separate section titled '### Uric Acid Superfoods & Supplements' listing specific hyper-local food, herb examples, and helpful global supplements known to aid in uric acid reduction. Ensure all facts and specific food/herb suggestions are rigorously checked using search grounding for scientific backing.";
+
+            if (isSpecificCheck) {
+                systemPrompt = `You are a specialized dietary advisor for individuals managing high uric acid or gout. Your response MUST be structured clearly. First, provide a concise safety rating (SAFE, MODERATE/CAUTION, or AVOID). Then, provide a detailed explanation of its safety, focusing on purine/fructose content, and local context if the region '${regionName}' is given. ${promptSuffix}`;
+                userQuery = `Is ${foodName} safe for someone with high uric acid or gout? I am located in ${regionName || 'no specific region'}. Provide the safety rating first.`;
+            } else {
+                systemPrompt = `You are a specialized dietary advisor for individuals managing high uric acid or gout. You must provide a comprehensive guide focusing on locally available, safe foods. Structure the main guide using clear Markdown headings (###). Do not include a safety rating keyword. ${promptSuffix}`;
+                userQuery = `Provide a detailed, structured list of generally recommended and locally-sourced foods (vegetables, fruits, lentils, nuts, proteins) that are SAFE for a gout/high uric acid diet specifically for the ${regionName} area.`;
+            }
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const result = await fetchWithBackoff(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const candidate = result.candidates?.[0];
+                if (candidate?.content?.parts?.[0]?.text) {
+                    const text = candidate.content.parts[0].text;
+                    let sources = [];
+                    if (candidate.groundingMetadata?.groundingAttributions) {
+                        sources = candidate.groundingMetadata.groundingAttributions.map(attr => ({ uri: attr.web?.uri, title: attr.web?.title })).filter(s => s.uri && s.title);
+                    }
+                    if (isSpecificCheck) formatSpecificResult(text);
+                    else formatGeneralResult(text, regionName);
+                    renderSources(sources);
+                    ui.resultContainer.classList.remove('hidden');
+                } else {
+                    ui.errorMessage.textContent = 'The Oracle has gone silent. No valid response received.';
+                    ui.errorMessage.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error("API Error:", error);
+                ui.errorMessage.textContent = `Error: The cosmic transmission failed. ${error.message}`;
+                ui.errorMessage.classList.remove('hidden');
+            } finally {
+                setUIState(false);
+            }
+        }
+
+        // --- ✨ New Gemini API Feature: Meal Planner ---
+        window.generateMealPlan = async function() {
+            setUIState(true, 'mealPlan');
+            const regionName = ui.regionInput.value.trim();
+            let ingredients = [];
+            ui.resultDetails.querySelectorAll('li').forEach(li => {
+                // Clean up the text content a bit
+                const ingredient = li.textContent.split('(')[0].trim();
+                ingredients.push(ingredient);
+            });
+            
+            if (ingredients.length === 0) {
+                 showModal("Ingredient Void", "Could not find any safe ingredients in the guide to create a meal plan.");
+                 setUIState(false, 'mealPlan');
+                 return;
+            }
+
+            const systemPrompt = "You are a creative chef specializing in healthy, low-purine, gout-friendly cuisine. You create simple, delicious, and easy-to-follow meal plans.";
+            const userQuery = `Create a simple 3-day meal plan (Breakfast, Lunch, Dinner) using ONLY the following ingredients: ${ingredients.join(', ')}. The user is from ${regionName}, so suggest simple, local-style recipes they can make. Format the output using Markdown with ### for days (e.g., ### Day 1), and use a bulleted list for meals.`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const result = await fetchWithBackoff(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const candidate = result.candidates?.[0];
+                if (candidate?.content?.parts?.[0]?.text) {
+                    const mealPlanText = candidate.content.parts[0].text;
+                    ui.mealPlanDetails.innerHTML = formatResultContent(mealPlanText);
+                    ui.mealPlanResultContainer.classList.remove('hidden');
+                } else {
+                    showModal("Creative Block", "The cosmic chef couldn't come up with a meal plan right now. Please try again.");
+                }
+            } catch(error) {
+                console.error("Meal Plan API Error:", error);
+                showModal("Transmission Error", `Failed to generate meal plan: ${error.message}`);
+            } finally {
+                setUIState(false, 'mealPlan');
+            }
+        }
+        
+        // --- Event Listeners and Initial Setup ---
+        function updateButtonText() {
+            const food = ui.foodInput.value.trim();
+            const region = ui.regionInput.value.trim();
+            if (food) ui.buttonText.textContent = 'Check Specific Item';
+            else if (region) ui.buttonText.textContent = 'Get Regional Guide';
+            else ui.buttonText.textContent = 'Check Specific Item or Get Regional Guide';
+        }
+        ui.foodInput.addEventListener('input', updateButtonText);
+        ui.regionInput.addEventListener('input', updateButtonText);
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !ui.checkButton.disabled) {
+                e.preventDefault(); checkFoodSafety();
+            }
+        });
+        window.onload = () => { setUIState(false); updateButtonText(); };
+    </script>
+</body>
+</html>
+
